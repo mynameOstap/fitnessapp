@@ -1,8 +1,10 @@
 using System.Text.Json.Serialization;
 using FitnessApp.Api.Data;
 using FitnessApp.Api.Data.Seed;
+using FitnessApp.Api.Exceptions;
 using FitnessApp.Api.Extensions;
 using FitnessApp.Api.Options;
+using FitnessApp.Api.Patterns.Factories;
 using FitnessApp.Api.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,9 +17,17 @@ builder.Services.Configure<AdminOptions>(builder.Configuration.GetSection(AdminO
 builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
+builder.Services.AddSingleton<WorkoutCreator, CardioWorkoutCreator>();
+builder.Services.AddSingleton<WorkoutCreator, StrengthWorkoutCreator>();
+builder.Services.AddSingleton<WorkoutCreator, YogaWorkoutCreator>();
+builder.Services.AddSingleton<WorkoutCreatorResolver>();
+builder.Services.AddScoped<IWorkoutService, WorkoutService>();
+builder.Services.AddScoped<IExerciseService, ExerciseService>();
 builder.Services.AddScoped<AdminSeeder>();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<AppExceptionHandler>();
 builder.Services.AddControllers()
-    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -33,6 +43,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseExceptionHandler();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
