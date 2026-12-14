@@ -1,5 +1,6 @@
 using FitnessApp.Api.Contracts;
 using FitnessApp.Api.Data;
+using FitnessApp.Api.Extensions;
 using FitnessApp.Api.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -76,21 +77,8 @@ public class ProfileService(AppDbContext context) : IProfileService
             user.Role,
             user.Gender,
             user.BirthDate,
-            CalculateAge(user.BirthDate),
+            user.GetAge(),
             user.WeightKg,
             user.HeightCm);
-    }
-
-    private static int? CalculateAge(DateOnly? birthDate)
-    {
-        if (birthDate is not { } date)
-        {
-            return null;
-        }
-
-        var today = DateOnly.FromDateTime(DateTime.Today);
-        var age = today.Year - date.Year;
-
-        return date.AddYears(age) > today ? age - 1 : age;
     }
 }
