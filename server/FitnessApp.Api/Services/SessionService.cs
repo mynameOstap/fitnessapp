@@ -3,12 +3,16 @@ using FitnessApp.Api.Data;
 using FitnessApp.Api.Exceptions;
 using FitnessApp.Api.Extensions;
 using FitnessApp.Api.Models;
+using FitnessApp.Api.Patterns.Observers;
 using FitnessApp.Api.Patterns.Strategies;
 using Microsoft.EntityFrameworkCore;
 
 namespace FitnessApp.Api.Services;
 
-public class SessionService(AppDbContext context, CalorieCalculator calorieCalculator) : ISessionService
+public class SessionService(
+    AppDbContext context,
+    CalorieCalculator calorieCalculator,
+    ActivityPublisher activityPublisher) : ISessionService
 {
     public async Task<IReadOnlyList<SessionResponse>> GetAllAsync(
         int userId,
@@ -59,7 +63,7 @@ public class SessionService(AppDbContext context, CalorieCalculator calorieCalcu
         };
 
         context.WorkoutSessions.Add(session);
-        await context.SaveChangesAsync(cancellationToken);
+        await SaveAndNotifyAsync(userId, cancellationToken);
 
         return new SessionResponse(
             session.Id,
@@ -79,6 +83,17 @@ public class SessionService(AppDbContext context, CalorieCalculator calorieCalcu
             ?? throw new NotFoundException("Запис про тренування не знайдено.");
 
         context.WorkoutSessions.Remove(session);
+        await SaveAndNotifyAsync(userId, cancellationToken);
+    }
+
+    private async Task SaveAndNotifyAsync(int userId, CancellationToken cancellationToken)
+    {
+        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+
         await context.SaveChangesAsync(cancellationToken);
+        await activityPublisher.NotifyAsync(userId, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+
+        await transaction.CommitAsync(cancellationToken);
     }
 }

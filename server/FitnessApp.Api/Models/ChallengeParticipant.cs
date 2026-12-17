@@ -9,4 +9,10 @@ public class ChallengeParticipant
     public double Progress { get; set; }
     public DateTime JoinedAt { get; set; } = DateTime.UtcNow;
     public DateTime? CompletedAt { get; set; }
+
+    public void UpdateProgress(double progress)
+    {
+        Progress = progress;
+        CompletedAt = progress >= Challenge.TargetValue ? CompletedAt ?? DateTime.UtcNow : null;
+    }
 }
