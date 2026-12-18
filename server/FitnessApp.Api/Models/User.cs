@@ -20,4 +20,5 @@ public class User
     public ICollection<UserAchievement> Achievements { get; set; } = [];
     public ICollection<ChallengeParticipant> Challenges { get; set; } = [];
     public ICollection<Reminder> Reminders { get; set; } = [];
+    public ICollection<Notification> Notifications { get; set; } = [];
 }

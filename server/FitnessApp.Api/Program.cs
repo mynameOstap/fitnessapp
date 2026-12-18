@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using FitnessApp.Api.Background;
 using FitnessApp.Api.Data;
 using FitnessApp.Api.Data.Seed;
 using FitnessApp.Api.Exceptions;
@@ -41,6 +42,15 @@ builder.Services.AddScoped<IStatisticsService, StatisticsService>();
 builder.Services.AddScoped<IAchievementService, AchievementService>();
 builder.Services.AddScoped<ILeaderboardService, LeaderboardService>();
 builder.Services.AddScoped<IChallengeService, ChallengeService>();
+builder.Services.AddScoped<IReminderService, ReminderService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddOptions<ReminderOptions>()
+    .Bind(builder.Configuration.GetSection(ReminderOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddScoped<ReminderDispatcher>();
+builder.Services.AddHostedService<ReminderWorker>();
 builder.Services.AddScoped<AdminSeeder>();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<AppExceptionHandler>();

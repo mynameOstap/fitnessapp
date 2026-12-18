@@ -1,6 +1,7 @@
 using FitnessApp.Api.Data;
 using FitnessApp.Api.Extensions;
 using FitnessApp.Api.Models;
+using FitnessApp.Api.Models.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace FitnessApp.Api.Patterns.Observers;
@@ -24,6 +25,13 @@ public class AchievementObserver(AppDbContext context) : IActivityObserver
                 {
                     UserId = userId,
                     AchievementId = achievement.Id
+                });
+                context.Notifications.Add(new Notification
+                {
+                    UserId = userId,
+                    Type = NotificationType.Achievement,
+                    Title = $"Нове досягнення: {achievement.Title}",
+                    Message = achievement.Description
                 });
             }
         }

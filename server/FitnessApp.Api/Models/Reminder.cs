@@ -11,4 +11,5 @@ public class Reminder
     public DayOfWeek DayOfWeek { get; set; }
     public TimeOnly Time { get; set; }
     public bool IsEnabled { get; set; } = true;
+    public DateOnly? LastSentOn { get; set; }
 }

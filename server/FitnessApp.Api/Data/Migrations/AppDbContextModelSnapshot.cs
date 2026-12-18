@@ -272,6 +272,40 @@ namespace FitnessApp.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FitnessApp.Api.Models.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Notifications");
+                });
+
             modelBuilder.Entity("FitnessApp.Api.Models.ProgramWorkout", b =>
                 {
                     b.Property<int>("Id")
@@ -309,6 +343,9 @@ namespace FitnessApp.Api.Data.Migrations
 
                     b.Property<bool>("IsEnabled")
                         .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly?>("LastSentOn")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Message")
                         .IsRequired()
@@ -772,6 +809,17 @@ namespace FitnessApp.Api.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("FitnessApp.Api.Models.Notification", b =>
+                {
+                    b.HasOne("FitnessApp.Api.Models.User", "User")
+                        .WithMany("Notifications")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("FitnessApp.Api.Models.ProgramWorkout", b =>
                 {
                     b.HasOne("FitnessApp.Api.Models.TrainingProgram", "TrainingProgram")
@@ -903,6 +951,8 @@ namespace FitnessApp.Api.Data.Migrations
                     b.Navigation("Achievements");
 
                     b.Navigation("Challenges");
+
+                    b.Navigation("Notifications");
 
                     b.Navigation("Programs");
 
