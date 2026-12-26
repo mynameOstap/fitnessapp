@@ -1,4 +1,11 @@
-import type { DayOfWeek, DifficultyLevel, Gender, ProgramGoal, WorkoutType } from './api/types'
+import type {
+  ActivityMetric,
+  DayOfWeek,
+  DifficultyLevel,
+  Gender,
+  ProgramGoal,
+  WorkoutType,
+} from './api/types'
 
 export const workoutTypeLabels: Record<WorkoutType, string> = {
   Cardio: 'Кардіо',
@@ -23,6 +30,13 @@ export const genderLabels: Record<Gender, string> = {
   Male: 'Чоловіча',
   Female: 'Жіноча',
   Other: 'Інша',
+}
+
+export const metricLabels: Record<ActivityMetric, string> = {
+  WorkoutsCompleted: 'Тренування',
+  CaloriesBurned: 'Калорії',
+  MinutesTrained: 'Хвилини',
+  ExercisesCompleted: 'Вправи',
 }
 
 export const dayLabels: Record<DayOfWeek, string> = {

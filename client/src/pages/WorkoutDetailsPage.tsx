@@ -1,11 +1,14 @@
 import { Link, useParams } from 'react-router'
+import { useSession } from '../api/session'
 import type { WorkoutDetails, WorkoutExercise } from '../api/types'
+import SessionForm from '../components/SessionForm'
 import Status from '../components/Status'
 import { useApi } from '../hooks/useApi'
 import { difficultyLabels, workoutTypeLabels } from '../labels'
 
 export default function WorkoutDetailsPage() {
   const { id } = useParams()
+  const session = useSession()
   const { data, error, isLoading } = useApi<WorkoutDetails>(`workouts/${id}`)
 
   return (
@@ -19,6 +22,7 @@ export default function WorkoutDetailsPage() {
           <p className="meta">
             {data.durationMinutes} хв · рівень: {difficultyLabels[data.difficulty].toLowerCase()}
           </p>
+          {session && <SessionForm key={data.id} workout={data} />}
           <ol className="exercises">
             {data.exercises.map((exercise) => (
               <li key={exercise.exerciseId} className="card">
